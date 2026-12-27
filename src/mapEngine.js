@@ -521,7 +521,7 @@ export class InteractiveMap {
     // State labels when zoomed into India
     if (this.zoom >= 4.7 && this.zoom <= 8.5) {
       ctx.save();
-      ctx.font = '600 10px Inter, -apple-system, sans-serif';
+      ctx.font = '600 10px "IBM Plex Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle =
@@ -541,7 +541,7 @@ export class InteractiveMap {
     // Major Indian & South Indian city labels
     if (this.zoom >= 4.6) {
       ctx.save();
-      ctx.font = '500 11px Inter, -apple-system, sans-serif';
+      ctx.font = '500 11px "IBM Plex Sans", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const isDark = this.styleKey === 'dark' || this.styleKey === 'vector';
@@ -639,7 +639,7 @@ export class InteractiveMap {
 
     // 2. Completed & active legs
     let beaconPos = null;
-    let beaconColor = '#F59E0B';
+    let beaconColor = '#E05A36';
 
     for (let i = 0; i <= maxIdx && i < this.events.length; i++) {
       const ev = this.events[i];
@@ -702,7 +702,7 @@ export class InteractiveMap {
       // Core pin
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = isSelected ? '#38BDF8' : '#F59E0B';
+      ctx.fillStyle = isSelected ? '#38BDF8' : '#E05A36';
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = this.styleKey === 'dark' || this.styleKey === 'vector' ? '#090e1a' : '#ffffff';
@@ -711,7 +711,7 @@ export class InteractiveMap {
       // Label for current, selected, hovered, or zoomed in
       if (isCurrent || isSelected || isHovered || this.zoom >= 6.5) {
         const label = ev.name || 'Stop';
-        ctx.font = '600 11.5px Inter, -apple-system, sans-serif';
+        ctx.font = '600 11.5px "IBM Plex Sans", sans-serif';
         const metrics = ctx.measureText(label);
         const padX = 7;
         const boxW = metrics.width + padX * 2;
@@ -734,7 +734,7 @@ export class InteractiveMap {
 
       if (isCurrent) {
         beaconPos = pt;
-        beaconColor = '#F59E0B';
+        beaconColor = '#E05A36';
       }
 
       this.renderedPins.push({ id: ev.id, x: pt.x, y: pt.y, r, visit: ev });

@@ -636,7 +636,7 @@ function renderItinerary() {
 
     if (ev.type === 'visit') {
       btn.innerHTML = `
-        <span class="itin-badge" style="background:rgba(245,158,11,0.18);color:#F59E0B">📍</span>
+        <span class="itin-badge" style="background:rgba(224,90,54,0.18);color:#E05A36">📍</span>
         <div>
           <div class="itin-title">${escapeHtml(ev.name || 'Visited Place')}</div>
           <div class="itin-sub">${formatDateTime(ev.startTime)}</div>

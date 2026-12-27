@@ -68,7 +68,7 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
       const p = proj(ev.lat, ev.lng);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#F59E0B';
+      ctx.fillStyle = '#E05A36';
       ctx.fill();
       ctx.strokeStyle = '#090e1a';
       ctx.lineWidth = 1.5;
@@ -78,19 +78,19 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
   ctx.restore();
 
   // Left editorial column
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = '700 14px Inter, -apple-system, sans-serif';
+  ctx.fillStyle = '#E05A36';
+  ctx.font = '700 14px "IBM Plex Sans", sans-serif';
   ctx.fillText('TRAVEL TIMELINE TRACKER', 56, 72);
 
   ctx.fillStyle = '#F8FAFC';
-  ctx.font = '800 42px Inter, -apple-system, sans-serif';
+  ctx.font = '700 42px "Space Grotesk", sans-serif';
   ctx.fillText(title, 56, 124);
 
   if (stats.minTime && stats.maxTime) {
     const fmt = (ms) =>
       new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 18px Inter, -apple-system, sans-serif';
+    ctx.font = '500 18px "IBM Plex Sans", sans-serif';
     ctx.fillText(`${fmt(stats.minTime)} — ${fmt(stats.maxTime)}`, 56, 160);
   }
 
@@ -98,11 +98,11 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
   const distVal = unit === 'mi' ? stats.totalDistanceKm * 0.621371 : stats.totalDistanceKm;
   const distFormatted = Math.round(distVal).toLocaleString();
   ctx.fillStyle = '#F8FAFC';
-  ctx.font = '800 68px Inter, -apple-system, sans-serif';
+  ctx.font = '700 68px "Space Grotesk", sans-serif';
   ctx.fillText(distFormatted, 56, 275);
 
-  ctx.fillStyle = '#F59E0B';
-  ctx.font = '700 22px Inter, -apple-system, sans-serif';
+  ctx.fillStyle = '#E05A36';
+  ctx.font = '700 22px "IBM Plex Sans", sans-serif';
   ctx.fillText(unit === 'mi' ? 'TOTAL MILES TRAVELED' : 'TOTAL KILOMETERS TRAVELED', 56, 308);
 
   // Secondary stats row
@@ -114,10 +114,10 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
   statItems.forEach((item, idx) => {
     const sx = 56 + idx * 145;
     ctx.fillStyle = '#F8FAFC';
-    ctx.font = '700 32px Inter, -apple-system, sans-serif';
+    ctx.font = '700 32px "Space Grotesk", sans-serif';
     ctx.fillText(item.value, sx, 385);
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '600 12px Inter, -apple-system, sans-serif';
+    ctx.font = '600 12px "IBM Plex Sans", sans-serif';
     ctx.fillText(item.label, sx, 408);
   });
 
@@ -151,7 +151,7 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
     ctx.fill();
 
     ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 14px Inter, -apple-system, sans-serif';
+    ctx.font = '600 14px "IBM Plex Sans", sans-serif';
     const text = `${MODE_META[m].label}: ${Math.round(val).toLocaleString()} ${unit}`;
     ctx.fillText(text, legX + 18, 550);
     legX += ctx.measureText(text).width + 44;
@@ -159,7 +159,7 @@ export function downloadRecapCard({ events, stats, unit, title = 'My Travel Mont
 
   // Footer
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 13px Inter, -apple-system, sans-serif';
+  ctx.font = '500 13px "IBM Plex Sans", sans-serif';
   ctx.fillText('Generated 100% locally in browser • Travel Timeline Tracker', 56, 594);
 
   const link = document.createElement('a');

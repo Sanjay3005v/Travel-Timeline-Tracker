@@ -11,7 +11,13 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090e1a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f59e0b'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e05a36'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -40,15 +46,10 @@
       <!-- Landing / Upload Overlay -->
       <section id="upload-overlay" class="upload-overlay" aria-label="Upload timeline file">
         <div class="upload-card">
-          <div class="brand-mark">
-            <span class="brand-dot"></span>
-            <span>TRAVEL TIMELINE TRACKER</span>
-          </div>
-          <h1 class="hero-title">Turn your Timeline into a living travel montage.</h1>
+          <h1 class="hero-title">Replay your Google Timeline.</h1>
           <p class="hero-subtitle">
-            Drop your Google <code>Timeline.json</code>, <code>Records.json</code>, or Semantic
-            Location History file to replay every flight, train, drive, and stop on an interactive
-            map with live distance tracking.
+            Drop your <code>Timeline.json</code>, <code>Records.json</code>, or
+            <code>location-history.json</code> — everything runs locally in your browser.
           </p>
 
           <div
@@ -64,9 +65,13 @@
               accept=".json,application/json"
               class="sr-only"
             />
-            <div class="drop-icon" aria-hidden="true">🗺️</div>
-            <div class="drop-primary">Drag &amp; drop your <code>timeline.json</code> here</div>
-            <div class="drop-secondary">or click to browse from your device</div>
+            <svg class="drop-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <div class="drop-primary">Drop <code>timeline.json</code> here</div>
+            <div class="drop-secondary">or click to choose a file</div>
           </div>
 
           <div id="paste-panel" class="paste-panel hidden">
@@ -87,61 +92,53 @@
 
           <div class="upload-actions">
             <button id="load-demo-btn" class="btn-primary">
-              ▶ Watch Sample Journey Montage
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              Watch Sample Journey
             </button>
             <button id="toggle-paste-btn" class="btn-ghost">
-              📋 Paste JSON
+              Paste JSON
             </button>
           </div>
 
           <details class="export-guide" open>
             <summary class="export-guide-summary">
-              <span>📱 How to export Timeline from your phone</span>
+              <span>How to export Timeline from your phone</span>
               <span class="export-guide-chevron" aria-hidden="true">▾</span>
             </summary>
-            <div class="export-guide-grid">
-              <div class="export-step-card">
-                <div class="export-platform">Android</div>
-                <p class="export-steps">
+            <ul class="export-list">
+              <li>
+                <span class="export-platform">Android</span>
+                <span>
                   Open <strong>Settings</strong> → <strong>Location</strong> →
                   <strong>Location services</strong> → <strong>Timeline</strong> →
                   <strong>Export Timeline data</strong> → <strong>Continue</strong> →
                   choose storage → <strong>Save</strong>.
-                </p>
-                <a
-                  class="export-help-link"
-                  href="https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DAndroid"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Google Maps Help (Android) ↗
-                </a>
-              </div>
-              <div class="export-step-card">
-                <div class="export-platform">iPhone</div>
-                <p class="export-steps">
+                  <a
+                    class="export-help-link"
+                    href="https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DAndroid"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Help ↗</a>
+                </span>
+              </li>
+              <li>
+                <span class="export-platform">iPhone</span>
+                <span>
                   Open <strong>Google Maps</strong> → profile picture →
                   <strong>Your Timeline</strong> → settings/export option →
-                  <strong>Save to Files</strong> (saves as
-                  <code>location-history.json</code>).
-                </p>
-                <a
-                  class="export-help-link"
-                  href="https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DiOS"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Google Maps Help (iOS) ↗
-                </a>
-              </div>
-            </div>
+                  <strong>Save to Files</strong> (saves as <code>location-history.json</code>).
+                  <a
+                    class="export-help-link"
+                    href="https://support.google.com/maps/answer/6258979?hl=en&co=GENIE.Platform%3DiOS"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >Help ↗</a>
+                </span>
+              </li>
+            </ul>
           </details>
-
-          <div class="privacy-note">
-            <span>🔒 100% Free &amp; Private</span>
-            <span>•</span>
-            <span>Zero AI, Zero Server Uploads — runs entirely in your browser</span>
-          </div>
         </div>
       </section>
 
@@ -177,10 +174,10 @@
 
           <button id="unit-toggle-btn" class="btn-ghost" title="Switch km / miles">km</button>
           <button id="export-card-btn" class="btn-ghost" title="Download PNG Travel Recap">
-            ⬇ Recap PNG
+            Recap PNG
           </button>
           <button id="toggle-drawer-btn" class="btn-ghost" aria-expanded="false">
-            ☰ Log &amp; Stats
+            Log &amp; Stats
           </button>
           <button id="new-file-btn" class="btn-accent-outline">Upload JSON</button>
         </div>

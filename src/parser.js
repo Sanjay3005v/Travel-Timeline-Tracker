@@ -94,7 +94,7 @@ export function normalizeMode(rawType) {
 export const MODE_META = {
   FLIGHT: { label: 'Flight', color: '#38BDF8', icon: '✈' },
   TRANSIT: { label: 'Transit / Rail', color: '#FB7185', icon: '🚆' },
-  DRIVE: { label: 'Driving', color: '#F59E0B', icon: '🚗' },
+  DRIVE: { label: 'Driving', color: '#E05A36', icon: '🚗' },
   CYCLE: { label: 'Cycling', color: '#A78BFA', icon: '🚲' },
   WALK: { label: 'Walking', color: '#34D399', icon: '🚶' },
   OTHER: { label: 'Travel', color: '#94A3B8', icon: '📍' },

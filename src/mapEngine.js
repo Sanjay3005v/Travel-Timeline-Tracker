@@ -5,25 +5,27 @@ import { MODE_META } from './parser.js';
 
 const TILE_SIZE = 256;
 const MIN_ZOOM = 1.6;
-const MAX_ZOOM = 17;
+const MAX_ZOOM = 18;
 
 export const MAP_STYLES = {
   dark: {
     id: 'dark',
     label: 'Midnight',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    maxTileZoom: 16,
-    ocean: '#090e1a',
-    land: '#141c2e',
-    landStroke: '#222f4a',
-    grid: 'rgba(148, 163, 184, 0.06)',
-    text: '#e2e8f0',
+    url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    maxTileZoom: 18,
+    tileFilter: 'invert(1) hue-rotate(180deg) brightness(0.86) contrast(1.06) saturate(0.65)',
+    ocean: '#0c0d0f',
+    land: '#141619',
+    landStroke: '#22262c',
+    grid: 'rgba(242, 239, 233, 0.05)',
+    text: '#f2efe9',
   },
   voyager: {
     id: 'voyager',
     label: 'Voyager',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    maxTileZoom: 17,
+    url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    maxTileZoom: 18,
+    tileFilter: null,
     ocean: '#d4e6f1',
     land: '#f4f1ea',
     landStroke: '#d6cfc2',
@@ -33,8 +35,9 @@ export const MAP_STYLES = {
   positron: {
     id: 'positron',
     label: 'Atlas Light',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-    maxTileZoom: 16,
+    url: 'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    maxTileZoom: 18,
+    tileFilter: 'grayscale(0.7) brightness(1.03) contrast(0.95)',
     ocean: '#e6ecf2',
     land: '#f8fafc',
     landStroke: '#cbd5e1',
@@ -219,14 +222,14 @@ export class InteractiveMap {
 
     const n1 = latLngToNorm(maxLat, minLng);
     const n2 = latLngToNorm(minLat, maxLng);
-    const dx = Math.max(0.002, Math.abs(n2.x - n1.x));
-    const dy = Math.max(0.002, Math.abs(n2.y - n1.y));
+    const dx = Math.max(0.00004, Math.abs(n2.x - n1.x));
+    const dy = Math.max(0.00004, Math.abs(n2.y - n1.y));
 
     const padW = this.width * 0.68;
     const padH = this.height * 0.62;
     const zoomX = Math.log2(padW / (dx * TILE_SIZE));
     const zoomY = Math.log2(padH / (dy * TILE_SIZE));
-    const targetZoom = Math.max(MIN_ZOOM, Math.min(13, Math.min(zoomX, zoomY)));
+    const targetZoom = Math.max(MIN_ZOOM, Math.min(16.5, Math.min(zoomX, zoomY)));
 
     this.flyTo(centerLat, centerLng, targetZoom, duration);
   }
@@ -441,7 +444,7 @@ export class InteractiveMap {
 
     // 3. Slippy map tiles (when online & style has URL)
     if (style.url) {
-      this.drawTiles(ctx, style.url, style.maxTileZoom);
+      this.drawTiles(ctx, style);
     }
 
     // 4. Route & montage overlay
@@ -564,8 +567,8 @@ export class InteractiveMap {
     }
   }
 
-  drawTiles(ctx, urlTemplate, maxTileZoom = 17) {
-    const z = Math.max(1, Math.min(maxTileZoom, Math.floor(this.zoom)));
+  drawTiles(ctx, style) {
+    const z = Math.max(1, Math.min(style.maxTileZoom || MAX_ZOOM, Math.floor(this.zoom)));
     const scale = Math.pow(2, this.zoom - z);
     const tileScreenSize = TILE_SIZE * scale;
     const numTiles = Math.pow(2, z);
@@ -580,10 +583,15 @@ export class InteractiveMap {
     const startRow = Math.max(0, Math.floor((centerWorldY - this.height / 2) / tileScreenSize));
     const endRow = Math.min(numTiles - 1, Math.floor((centerWorldY + this.height / 2) / tileScreenSize));
 
+    ctx.save();
+    if (style.tileFilter) {
+      ctx.filter = style.tileFilter;
+    }
+
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
         const wrappedCol = ((col % numTiles) + numTiles) % numTiles;
-        const tile = this.getTile(z, wrappedCol, row, urlTemplate);
+        const tile = this.getTile(z, wrappedCol, row, style.url);
         if (tile && tile.loaded) {
           const sx = this.width / 2 + col * tileScreenSize - centerWorldX;
           const sy = this.height / 2 + row * tileScreenSize - centerWorldY;
@@ -591,6 +599,8 @@ export class InteractiveMap {
         }
       }
     }
+
+    ctx.restore();
   }
 
   /**

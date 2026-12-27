@@ -11,7 +11,8 @@ export const MAP_STYLES = {
   dark: {
     id: 'dark',
     label: 'Midnight',
-    url: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    maxTileZoom: 16,
     ocean: '#090e1a',
     land: '#141c2e',
     landStroke: '#222f4a',
@@ -21,7 +22,8 @@ export const MAP_STYLES = {
   voyager: {
     id: 'voyager',
     label: 'Voyager',
-    url: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    maxTileZoom: 17,
     ocean: '#d4e6f1',
     land: '#f4f1ea',
     landStroke: '#d6cfc2',
@@ -31,7 +33,8 @@ export const MAP_STYLES = {
   positron: {
     id: 'positron',
     label: 'Atlas Light',
-    url: 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    maxTileZoom: 16,
     ocean: '#e6ecf2',
     land: '#f8fafc',
     landStroke: '#cbd5e1',
@@ -438,7 +441,7 @@ export class InteractiveMap {
 
     // 3. Slippy map tiles (when online & style has URL)
     if (style.url) {
-      this.drawTiles(ctx, style.url);
+      this.drawTiles(ctx, style.url, style.maxTileZoom);
     }
 
     // 4. Route & montage overlay
@@ -561,8 +564,8 @@ export class InteractiveMap {
     }
   }
 
-  drawTiles(ctx, urlTemplate) {
-    const z = Math.max(1, Math.min(17, Math.floor(this.zoom)));
+  drawTiles(ctx, urlTemplate, maxTileZoom = 17) {
+    const z = Math.max(1, Math.min(maxTileZoom, Math.floor(this.zoom)));
     const scale = Math.pow(2, this.zoom - z);
     const tileScreenSize = TILE_SIZE * scale;
     const numTiles = Math.pow(2, z);

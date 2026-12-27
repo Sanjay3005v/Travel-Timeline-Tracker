@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel Timeline Tracker — Interactive Map &amp; Journey Montage</title>
+    <meta
+      name="description"
+      content="Upload your Google Timeline.json to visualize every place you have traveled on an interactive map with animated montage playback, distance odometer, and travel stats. 100% free and private in your browser."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090e1a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f59e0b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Full-bleed Interactive Map Canvas -->
+      <main class="map-stage" aria-label="Interactive travel map">
+        <canvas id="travel-map-canvas"></canvas>
+
+        <!-- Hover Tooltip -->
+        <div id="map-tooltip" class="map-tooltip hidden" role="status" aria-live="polite"></div>
+
+        <!-- Selected Place Popover -->
+        <aside id="place-popover" class="place-popover hidden" aria-label="Selected place details">
+          <button id="close-popover-btn" class="icon-btn-sm" aria-label="Close place details">✕</button>
+          <div class="popover-eyebrow" id="popover-type">PLACE VISIT</div>
+          <h3 id="popover-title" class="popover-title">Place Name</h3>
+          <p id="popover-address" class="popover-address"></p>
+          <div class="popover-meta">
+            <span id="popover-time"></span>
+            <span id="popover-coords" class="mono"></span>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Landing / Upload Overlay -->
+      <section id="upload-overlay" class="upload-overlay" aria-label="Upload timeline file">
+        <div class="upload-card">
+          <div class="brand-mark">
+            <span class="brand-dot"></span>
+            <span>TRAVEL TIMELINE TRACKER</span>
+          </div>
+          <h1 class="hero-title">Turn your Timeline into a living travel montage.</h1>
+          <p class="hero-subtitle">
+            Drop your Google <code>Timeline.json</code>, <code>Records.json</code>, or Semantic
+            Location History file to replay every flight, train, drive, and stop on an interactive
+            map with live distance tracking.
+          </p>
+
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            tabindex="0"
+            role="button"
+            aria-label="Upload timeline JSON file"
+          >
+            <input
+              type="file"
+              id="file-input"
+              accept=".json,application/json"
+              class="sr-only"
+            />
+            <div class="drop-icon" aria-hidden="true">🗺️</div>
+            <div class="drop-primary">Drag &amp; drop your <code>timeline.json</code> here</div>
+            <div class="drop-secondary">or click to browse from your device</div>
+          </div>
+
+          <div id="paste-panel" class="paste-panel hidden">
+            <textarea
+              id="json-paste-input"
+              class="json-paste-input mono"
+              rows="5"
+              placeholder='Paste your Timeline.json, Records.json, or GeoJSON here...'
+              aria-label="Paste timeline JSON content"
+            ></textarea>
+            <div class="paste-actions">
+              <button id="load-pasted-btn" class="btn-primary">Load Pasted JSON</button>
+              <button id="cancel-paste-btn" class="btn-ghost">Cancel</button>
+            </div>
+          </div>
+
+          <div id="upload-error" class="upload-error hidden" role="alert"></div>
+
+          <div class="upload-actions">
+            <button id="load-demo-btn" class="btn-primary">
+              ▶ Watch Sample Journey Montage
+            </button>
+            <button id="toggle-paste-btn" class="btn-ghost">
+              📋 Paste JSON
+            </button>
+          </div>
+
+          <div class="privacy-note">
+            <span>🔒 100% Free &amp; Private</span>
+            <span>•</span>
+            <span>Zero AI, Zero Server Uploads — runs entirely in your browser</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top Floating Bar (Visible when data is loaded) -->
+      <header id="top-bar" class="top-bar hidden">
+        <div class="top-left">
+          <div class="brand-compact">
+            <span class="brand-dot"></span>
+            <span class="brand-name">Timeline Tracker</span>
+          </div>
+          <span id="file-badge" class="file-badge">Sample Journey</span>
+
+          <div class="date-filter" aria-label="Filter by date range">
+            <label class="date-field">
+              <span>From</span>
+              <input type="date" id="date-from" />
+            </label>
+            <label class="date-field">
+              <span>To</span>
+              <input type="date" id="date-to" />
+            </label>
+            <button id="reset-dates-btn" class="btn-ghost-sm" title="Show all dates">All</button>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="segmented-control" role="group" aria-label="Map style">
+            <button class="seg-btn active" data-style="dark">Midnight</button>
+            <button class="seg-btn" data-style="voyager">Voyager</button>
+            <button class="seg-btn" data-style="positron">Light</button>
+            <button class="seg-btn" data-style="vector">Vector</button>
+          </div>
+
+          <button id="unit-toggle-btn" class="btn-ghost" title="Switch km / miles">km</button>
+          <button id="export-card-btn" class="btn-ghost" title="Download PNG Travel Recap">
+            ⬇ Recap PNG
+          </button>
+          <button id="toggle-drawer-btn" class="btn-ghost" aria-expanded="false">
+            ☰ Log &amp; Stats
+          </button>
+          <button id="new-file-btn" class="btn-accent-outline">Upload JSON</button>
+        </div>
+      </header>
+
+      <!-- Live Montage Odometer HUD (Top-Right below top-bar) -->
+      <aside id="hud-panel" class="hud-panel hidden" aria-label="Live travel odometer">
+        <div class="hud-main">
+          <div class="hud-label">DISTANCE TRAVELED</div>
+          <div class="hud-odometer">
+            <span id="hud-distance" class="mono">0</span>
+            <span id="hud-unit" class="hud-unit">km</span>
+          </div>
+        </div>
+
+        <div class="hud-grid">
+          <div class="hud-stat">
+            <div id="hud-places" class="hud-stat-val mono">0</div>
+            <div class="hud-stat-lbl">Stops</div>
+          </div>
+          <div class="hud-stat">
+            <div id="hud-days" class="hud-stat-val mono">0</div>
+            <div class="hud-stat-lbl">Days</div>
+          </div>
+          <div class="hud-stat">
+            <div id="hud-legs" class="hud-stat-val mono">0</div>
+            <div class="hud-stat-lbl">Legs</div>
+          </div>
+        </div>
+
+        <div class="mode-bar" id="hud-mode-bar" title="Distance by transport mode"></div>
+        <div class="mode-legend" id="hud-mode-legend"></div>
+      </aside>
+
+      <!-- Map Zoom Controls (Right edge) -->
+      <div id="zoom-controls" class="zoom-controls hidden" aria-label="Map zoom controls">
+        <button id="zoom-in-btn" class="zoom-btn" aria-label="Zoom in">+</button>
+        <button id="zoom-out-btn" class="zoom-btn" aria-label="Zoom out">−</button>
+        <button id="fit-bounds-btn" class="zoom-btn" aria-label="Fit entire journey" title="Fit all">
+          ⤢
+        </button>
+      </div>
+
+      <!-- Bottom Montage Playback Bar -->
+      <footer id="montage-bar" class="montage-bar hidden" aria-label="Montage playback controls">
+        <div class="montage-controls">
+          <button id="prev-step-btn" class="ctrl-btn" title="Previous stop" aria-label="Previous stop">
+            ⏮
+          </button>
+          <button id="play-pause-btn" class="play-btn" title="Play / Pause montage" aria-label="Play montage">
+            ▶
+          </button>
+          <button id="next-step-btn" class="ctrl-btn" title="Next stop" aria-label="Next stop">
+            ⏭
+          </button>
+          <button id="restart-btn" class="ctrl-btn" title="Restart montage" aria-label="Restart montage">
+            ↺
+          </button>
+        </div>
+
+        <div class="montage-timeline">
+          <div class="montage-now">
+            <span id="montage-status-badge" class="status-pill">READY</span>
+            <span id="montage-current-title" class="current-title">Press Play to start montage</span>
+            <span id="montage-current-date" class="current-date mono"></span>
+          </div>
+          <input
+            type="range"
+            id="timeline-scrubber"
+            class="timeline-scrubber"
+            min="0"
+            max="100"
+            value="100"
+            step="0.1"
+            aria-label="Timeline scrubber"
+          />
+        </div>
+
+        <div class="montage-options">
+          <label class="follow-toggle" title="Follow traveler camera during montage">
+            <input type="checkbox" id="follow-camera-chk" checked />
+            <span>Follow</span>
+          </label>
+          <div class="speed-pills" role="group" aria-label="Playback speed">
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="2">2×</button>
+            <button class="speed-btn" data-speed="5">5×</button>
+            <button class="speed-btn" data-speed="10">10×</button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Side Drawer: Itinerary & Analytics -->
+      <aside id="side-drawer" class="side-drawer" aria-label="Journey log and statistics">
+        <div class="drawer-header">
+          <div class="drawer-tabs" role="tablist">
+            <button id="tab-itinerary" class="drawer-tab active" role="tab" aria-selected="true">
+              Itinerary
+            </button>
+            <button id="tab-analytics" class="drawer-tab" role="tab" aria-selected="false">
+              Analytics
+            </button>
+          </div>
+          <button id="close-drawer-btn" class="icon-btn-sm" aria-label="Close drawer">✕</button>
+        </div>
+
+        <div id="panel-itinerary" class="drawer-body" role="tabpanel">
+          <div id="itinerary-list" class="itinerary-list"></div>
+        </div>
+
+        <div id="panel-analytics" class="drawer-body hidden" role="tabpanel">
+          <div id="analytics-content" class="analytics-content"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
